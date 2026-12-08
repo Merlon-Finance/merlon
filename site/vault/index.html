@@ -39,6 +39,7 @@
     <h1>Your wallet asks. The clock decides. Your second key can say no.</h1>
     <p class="lede">The vault contract is live on Robinhood Chain with verified source. Creating a vault from this site, and the app that holds the second key, are still in development.</p>
     <p class="status"><span class="dot"></span><span>Factory <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">0x370c…6cf6</a> · <a href="https://repo.sourcify.dev/4663/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">Sourcify</a> · <a href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">Blockscout</a> · <a href="https://github.com/Merlon-Finance/merlon">GitHub</a></span></p>
+    <p class="status" style="margin-top:8px"><span class="dot"></span><span>Withdrawal flow tested on mainnet: <a href="#demo">demo vault transactions</a>.</span></p>
   </div>
   <div class="held"><div class="core">
     <p class="label">Withdrawal queue · example</p>
@@ -104,6 +105,22 @@
     <li><span class="n">08</span><p><strong>Public bounty vault</strong>Planned, not live: a vault holding real ETH under a published wallet key, guarded only by its second key.</p></li>
   </ul>
   <p class="muted small" style="margin-top:24px">Threat model and limits on the <a href="/security/">security page</a>.</p>
+</div></section>
+<section class="section" id="demo"><div class="wrap">
+  <div class="head"><p class="label">03 / <b>Live demo vault</b></p><div><h2>Every withdrawal path, run on mainnet.</h2><p>On 2026-12-08 we created a vault from the factory and sent it through cancel, instant approve and the time lock. Each step below is a transaction on Robinhood Chain. Times are UTC.</p></div></div>
+  <p class="status"><span class="dot"></span><span>Vault <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x2079ca53E6D994b928F8018230127BA27eFd0f08">0x2079…0f08</a> · final balance 0 · withdrawals Cancelled, Executed, Executed · next second-key leaf 2</span></p>
+  <ul class="list" style="margin-top:20px">
+    <li><span class="n mono">13:46</span><p><strong>Vault created by the owner wallet, 1 hour time lock</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0xa44e58cb77131d89c4292727605e7d0ab7565fd7b74c11e87008364f1832932c">0xa44e…932c</a> · 2,416,456 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>0.0002 ETH deposited</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0xc625022994a6828049aff7d83c94bb4b4c6d9bcca21052fe707c85f65d9e27df">0xc625…27df</a> · 22,479 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Withdrawal #0 requested by the wallet</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0x423a62db6ae705eddc8306612a86eda9e8a29628ad2c6d9f1c331151560ca8e7">0x423a…a8e7</a> · 116,184 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Withdrawal #0 cancelled by the second key (XMSS signature, leaf 0)</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0x19367ae0a911646407c2829ef8f5f4c8e485ff7cb86c3279bcca924a17260eeb">0x1936…0eeb</a> · 617,471 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Withdrawal #1 requested by the wallet</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0x3ad048f424ab68d4d2ed850c5217c50bbca76d1af3d49193ca9cd21a87d6854b">0x3ad0…854b</a> · 99,084 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Withdrawal #1 approved by the second key (leaf 1), paid out in the same transaction</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0x4736f41f23e375eaa9a36ae87110c4dd4e95e1621ae653fca350cff5801d0abc">0x4736…0abc</a> · 703,203 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Withdrawal #2 requested by the wallet, no second key</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0xc3d8312c25976f41da5852f5345bc31bd3c5f0481be2ad392d3c484017438475">0xc3d8…8475</a> · 99,084 gas</p></li>
+    <li><span class="n mono">13:46</span><p><strong>Executing withdrawal #2 before the time lock reverted with TooEarly</strong>A read-only call, so there is no transaction. Anyone can repeat it on a fresh request.</p></li>
+    <li><span class="n mono">14:46</span><p><strong>Withdrawal #2 executed after the time lock</strong><a class="mono" href="https://robinhoodchain.blockscout.com/tx/0xb56e9566677fb9ec7a9cffcad55e84ad58114ef562f9cffe21b50db1b802df93">0xb56e…df93</a> · 54,015 gas</p></li>
+  </ul>
+  <p class="faint small" style="margin-top:20px">The demo's second key was generated in memory for this run and then discarded, so the vault can no longer be used. All ETH went back to the owner. Script: <a href="https://github.com/Merlon-Finance/merlon/blob/main/contracts/demo/demo-vault.mjs">contracts/demo/demo-vault.mjs</a>. Machine-readable log: <a href="/v1/vault">/v1/vault</a>.</p>
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">

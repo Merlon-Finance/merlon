@@ -2,6 +2,7 @@ import { rpc, isAddr } from "./chain.js";
 import { buildIndex, TOPICS } from "./index-build.js";
 import { checkAddress } from "./address.js";
 import SEED from "./seed.json" with { type: "json" };
+import DEMO_VAULT from "./demo-vault.json" with { type: "json" };
 
 const VAULT = {
   deployed: true,
@@ -16,6 +17,7 @@ const VAULT = {
   delayBoundsSeconds: [3600, 2592000],
   audited: false,
   vaultCreationOnSite: false,
+  demoVault: DEMO_VAULT,
 };
 
 const MAX_RANGE = 100_000;

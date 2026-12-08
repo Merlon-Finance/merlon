@@ -15,6 +15,44 @@ const SOURCIFY = `https://repo.sourcify.dev/4663/${FACTORY}`;
 const BLOCKSCOUT = `https://robinhoodchain.blockscout.com/address/${FACTORY}`;
 const GITHUB = "https://github.com/Merlon-Finance/merlon";
 const REPORT = `${GITHUB}/security/advisories/new`;
+const EXPLORER = "https://robinhoodchain.blockscout.com";
+const short = (h) => `${h.slice(0, 6)}…${h.slice(-4)}`;
+
+let DEMO = null;
+try {
+  DEMO = JSON.parse(readFileSync(path.join(HERE, "..", "contracts", "demo", "demo-vault.json"), "utf8"));
+  if (DEMO.network !== "robinhood-mainnet" || !DEMO.final) DEMO = null;
+} catch {}
+
+const DEMO_STEPS = [
+  [/^createVault/, "Vault created by the owner wallet, 1 hour time lock"],
+  [/^deposit/, "0.0002 ETH deposited"],
+  [/^withdrawal 0 requested/, "Withdrawal #0 requested by the wallet"],
+  [/^withdrawal 0 cancelled/, "Withdrawal #0 cancelled by the second key (XMSS signature, leaf 0)"],
+  [/^withdrawal 1 requested/, "Withdrawal #1 requested by the wallet"],
+  [/^withdrawal 1 approved/, "Withdrawal #1 approved by the second key (leaf 1), paid out in the same transaction"],
+  [/^withdrawal 2 requested/, "Withdrawal #2 requested by the wallet, no second key"],
+  [/^withdrawal 2 executed/, "Withdrawal #2 executed after the time lock"],
+];
+
+const demoSection = () => {
+  if (!DEMO) return "";
+  const rows = DEMO.steps.map((s) => {
+    const text = (DEMO_STEPS.find(([re]) => re.test(s.label)) || [null, s.label])[1];
+    return `<li><span class="n mono">${s.time.slice(11, 16)}</span><p><strong>${text}</strong><a class="mono" href="${EXPLORER}/tx/${s.tx}">${short(s.tx)}</a> · ${s.gasUsed.toLocaleString("en-US")} gas</p></li>`;
+  });
+  const early = DEMO.earlyExecute;
+  rows.splice(7, 0, `<li><span class="n mono">${early.checkedAt.slice(11, 16)}</span><p><strong>Executing withdrawal #2 before the time lock reverted with ${early.error}</strong>A read-only call, so there is no transaction. Anyone can repeat it on a fresh request.</p></li>`);
+  return `
+<section class="section" id="demo"><div class="wrap">
+  <div class="head"><p class="label">03 / <b>Live demo vault</b></p><div><h2>Every withdrawal path, run on mainnet.</h2><p>On ${DEMO.steps[0].time.slice(0, 10)} we created a vault from the factory and sent it through cancel, instant approve and the time lock. Each step below is a transaction on Robinhood Chain. Times are UTC.</p></div></div>
+  <p class="status"><span class="dot"></span><span>Vault <a class="mono" href="${EXPLORER}/address/${DEMO.vault}">${short(DEMO.vault)}</a> · final balance ${DEMO.final.vaultBalance} · withdrawals ${DEMO.final.withdrawalStatus.join(", ")} · next second-key leaf ${DEMO.final.nextGuardianLeaf}</span></p>
+  <ul class="list" style="margin-top:20px">
+    ${rows.join("\n    ")}
+  </ul>
+  <p class="faint small" style="margin-top:20px">The demo's second key was generated in memory for this run and then discarded, so the vault can no longer be used. All ETH went back to the owner. Script: <a href="${GITHUB}/blob/main/contracts/demo/demo-vault.mjs">contracts/demo/demo-vault.mjs</a>. Machine-readable log: <a href="/v1/vault">/v1/vault</a>.</p>
+</div></section>`;
+};
 
 const MARK = `<svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg>`;
 
@@ -253,7 +291,8 @@ const vault = page({
     <p class="label">Vault · Deployed, not audited</p>
     <h1>Your wallet asks. The clock decides. Your second key can say no.</h1>
     <p class="lede">The vault contract is live on Robinhood Chain with verified source. Creating a vault from this site, and the app that holds the second key, are still in development.</p>
-    <p class="status"><span class="dot"></span><span>Factory <a class="mono" href="${BLOCKSCOUT}">${FACTORY_SHORT}</a> · <a href="${SOURCIFY}">Sourcify</a> · <a href="${BLOCKSCOUT}">Blockscout</a> · <a href="${GITHUB}">GitHub</a></span></p>
+    <p class="status"><span class="dot"></span><span>Factory <a class="mono" href="${BLOCKSCOUT}">${FACTORY_SHORT}</a> · <a href="${SOURCIFY}">Sourcify</a> · <a href="${BLOCKSCOUT}">Blockscout</a> · <a href="${GITHUB}">GitHub</a></span></p>${DEMO ? `
+    <p class="status" style="margin-top:8px"><span class="dot"></span><span>Withdrawal flow tested on mainnet: <a href="#demo">demo vault transactions</a>.</span></p>` : ""}
   </div>
   <div class="held"><div class="core">
     <p class="label">Withdrawal queue · example</p>
@@ -283,7 +322,7 @@ const vault = page({
     <li><span class="n">08</span><p><strong>Public bounty vault</strong>Planned, not live: a vault holding real ETH under a published wallet key, guarded only by its second key.</p></li>
   </ul>
   <p class="muted small" style="margin-top:24px">Threat model and limits on the <a href="/security/">security page</a>.</p>
-</div></section>`,
+</div></section>${demoSection()}`,
 });
 
 const developers = page({
@@ -342,7 +381,7 @@ const developers = page({
   }]
 }</code></pre>
     <h2 id="vault">GET /v1/vault</h2>
-    <p>The deployed vault factory: chain ID, address, deployment transaction, Sourcify link, signature scheme and audit status.</p>
+    <p>The deployed vault factory: chain ID, address, deployment transaction, Sourcify link, signature scheme and audit status. <code>demoVault</code> is the log of the mainnet demo vault: every step with its transaction, block, time and gas.</p>
     <pre><code>curl -s https://merlon.finance/v1/vault</code></pre>
     <h2 id="source">Source</h2>
     <p>Contracts, tests, the worker behind this API and the site are public at <a href="${GITHUB}">github.com/Merlon-Finance/merlon</a> (MIT).</p>

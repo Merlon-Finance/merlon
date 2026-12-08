@@ -1,0 +1,104 @@
+{
+  "network": "robinhood-mainnet",
+  "chainId": 4663,
+  "factory": "0x370c0b63beb7e865e24ae506361e844ce81d6cf6",
+  "delaySeconds": 3600,
+  "steps": [
+    {
+      "label": "createVault (1 h delay)",
+      "tx": "0xa44e58cb77131d89c4292727605e7d0ab7565fd7b74c11e87008364f1832932c",
+      "block": 133110813,
+      "time": "2026-12-08T13:46:14.000Z",
+      "gasUsed": 2416456
+    },
+    {
+      "label": "deposit 0.0002 ETH",
+      "tx": "0xc625022994a6828049aff7d83c94bb4b4c6d9bcca21052fe707c85f65d9e27df",
+      "block": 133110827,
+      "time": "2026-12-08T13:46:16.000Z",
+      "gasUsed": 22479
+    },
+    {
+      "label": "withdrawal 0 requested by owner",
+      "tx": "0x423a62db6ae705eddc8306612a86eda9e8a29628ad2c6d9f1c331151560ca8e7",
+      "block": 133110842,
+      "time": "2026-12-08T13:46:17.000Z",
+      "gasUsed": 116184,
+      "withdrawal": {
+        "id": 0,
+        "eta": "2026-12-08T14:46:17.000Z"
+      }
+    },
+    {
+      "label": "withdrawal 0 cancelled by the second key",
+      "tx": "0x19367ae0a911646407c2829ef8f5f4c8e485ff7cb86c3279bcca924a17260eeb",
+      "block": 133110861,
+      "time": "2026-12-08T13:46:19.000Z",
+      "gasUsed": 617471,
+      "guardianLeaf": 0
+    },
+    {
+      "label": "withdrawal 1 requested by owner",
+      "tx": "0x3ad048f424ab68d4d2ed850c5217c50bbca76d1af3d49193ca9cd21a87d6854b",
+      "block": 133110877,
+      "time": "2026-12-08T13:46:21.000Z",
+      "gasUsed": 99084,
+      "withdrawal": {
+        "id": 1,
+        "eta": "2026-12-08T14:46:21.000Z"
+      }
+    },
+    {
+      "label": "withdrawal 1 approved by the second key, executed at once",
+      "tx": "0x4736f41f23e375eaa9a36ae87110c4dd4e95e1621ae653fca350cff5801d0abc",
+      "block": 133110895,
+      "time": "2026-12-08T13:46:23.000Z",
+      "gasUsed": 703203,
+      "guardianLeaf": 1
+    },
+    {
+      "label": "withdrawal 2 requested by owner, no second key",
+      "tx": "0xc3d8312c25976f41da5852f5345bc31bd3c5f0481be2ad392d3c484017438475",
+      "block": 133110915,
+      "time": "2026-12-08T13:46:25.000Z",
+      "gasUsed": 99084,
+      "withdrawal": {
+        "id": 2,
+        "eta": "2026-12-08T14:46:25.000Z"
+      }
+    },
+    {
+      "label": "withdrawal 2 executed after the 1 h delay",
+      "tx": "0xb56e9566677fb9ec7a9cffcad55e84ad58114ef562f9cffe21b50db1b802df93",
+      "block": 133145988,
+      "time": "2026-12-08T14:46:32.000Z",
+      "gasUsed": 54015
+    }
+  ],
+  "owner": "0x97B11065e50B95b912302e87aC1e7c091090CC31",
+  "ownerBalanceBefore": "0.010188934862752",
+  "guardian": {
+    "scheme": "XMSS-SHA2_10_256",
+    "root": "0x76f59bad532f42ffdeb4cea5ad748b882d70fe898936fd620c5008d16f0648c3",
+    "pubSeed": "0x7064b17a784e5ad25a07877c79a69e7cc751ac8d7db5beef1e52602eefb711c1",
+    "note": "generated in memory for this demo and discarded after it"
+  },
+  "vault": "0x2079ca53E6D994b928F8018230127BA27eFd0f08",
+  "earlyExecute": {
+    "withdrawal": 2,
+    "result": "reverted",
+    "error": "TooEarly",
+    "checkedAt": "2026-12-08T13:46:27.023Z"
+  },
+  "final": {
+    "vaultBalance": "0",
+    "withdrawalStatus": [
+      "Cancelled",
+      "Executed",
+      "Executed"
+    ],
+    "nextGuardianLeaf": 2,
+    "ownerBalanceAfter": "0.010106026733866",
+    "finishedAt": "2026-12-08T14:46:35.627Z"
+  }
+}
