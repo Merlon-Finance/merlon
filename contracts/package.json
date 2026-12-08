@@ -1,0 +1,16 @@
+{
+  "name": "merlon-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/run.mjs",
+    "cross-check": "node ref/cross-check.mjs",
+    "mainnet-check": "node test/mainnet-precompile.mjs"
+  },
+  "devDependencies": {
+    "hardhat": "2.30.0",
+    "solc": "0.8.24",
+    "viem": "^2.58.10"
+  }
+}

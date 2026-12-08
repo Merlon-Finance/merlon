@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+.dev.vars
+contracts/build/
+contracts/ref/xmss-reference/
+contracts/ref/*.exe
+contracts/ref/*.pdb
+indexer/data/

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exposure index · Merlon</title>
+<meta name="description" content="Live index of the admin, mint, pause and upgrade keys behind every tokenized stock on Robinhood Chain.">
+<link rel="canonical" href="https://merlon.finance/exposure/">
+<meta name="theme-color" content="#0D2B27">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Exposure index · Merlon">
+<meta property="og:description" content="Live index of the admin, mint, pause and upgrade keys behind every tokenized stock on Robinhood Chain.">
+<meta property="og:url" content="https://merlon.finance/exposure/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/" aria-current="page">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/" aria-current="page">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<section class="hero" style="padding-bottom:48px"><div class="wrap" style="display:block">
+  <p class="label">Exposure index · <span data-summary="updated" class="skeleton">loading</span></p>
+  <h1 style="max-width:16em">All <span data-summary="tokens">205</span> tokenized stocks on Robinhood Chain share one upgrade beacon.</h1>
+  <p class="lede">Each token is a proxy whose code comes from the same beacon contract. Whoever holds the upgrade role on that beacon can replace the code of every stock token in one transaction. Below: who holds which role, and what kind of key it is.</p>
+</div></section>
+<section class="section" style="padding-top:48px"><div class="wrap">
+  <div class="head"><p class="label">01 / <b>The beacon</b></p><div><h2>Roles on the shared beacon.</h2></div></div>
+  <div class="held"><div class="core" data-beacon="compact"><p class="skeleton mono small">Reading Robinhood Chain…</p></div></div>
+  <div style="margin-top:32px" data-beacon="table"></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">02 / <b>Tokens</b></p><div><h2>Every stock token.</h2><p>Supply, status, and any roles granted on the token contract itself. Mint, burn, pause and upgrade roles for stock tokens are granted on the shared beacon above. Select a token for its detail page.</p></div></div>
+  <div class="check" style="margin-bottom:20px;max-width:420px"><label class="skip" for="index-filter">Filter tokens</label><input id="index-filter" placeholder="Filter: TSLA, Apple…" style="border-right:1px solid var(--line);border-radius:2px"></div>
+  <div id="index-table"><p class="skeleton mono small">Loading 205 tokens…</p></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">03 / <b>Method</b></p><div><h2>How this is measured.</h2></div></div>
+  <ul class="list">
+    <li><span class="n">01</span><p><strong>Token list</strong>From Robinhood's public asset registry, filtered to deployments on chain 4663.</p></li>
+    <li><span class="n">02</span><p><strong>Roles</strong>Every RoleGranted and RoleRevoked event on the beacon and on each token since block 0, replayed in order, then each holder re-checked live with hasRole.</p></li>
+    <li><span class="n">03</span><p><strong>Key type</strong>A holder without code is a single key; if it has sent a transaction, its public key is onchain. Contracts are checked for a Safe threshold and owners, or a timelock delay. Anything else is reported as an unclassified contract.</p></li>
+    <li><span class="n">04</span><p><strong>Refresh</strong>Every 15 minutes each holder is re-checked live and new blocks are read for role events. Role events are read up to block <span class="mono" data-summary="scanned">…</span>.</p></li>
+  </ul>
+  <p class="muted small" style="margin-top:24px">Full methodology in the <a href="/docs/#index">docs</a>. Raw data at <a class="mono" href="/v1/index">/v1/index</a>.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>

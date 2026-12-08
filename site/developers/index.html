@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers · Merlon API</title>
+<meta name="description" content="Public read-only JSON API for the Merlon exposure index and address check on Robinhood Chain.">
+<link rel="canonical" href="https://merlon.finance/developers/">
+<meta name="theme-color" content="#E3EFEA">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Developers · Merlon API">
+<meta property="og:description" content="Public read-only JSON API for the Merlon exposure index and address check on Robinhood Chain.">
+<meta property="og:url" content="https://merlon.finance/developers/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body class="paper">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<div class="wrap doc">
+  <nav aria-label="On this page"><a href="#base">Base URL</a><a href="#address">Address check</a><a href="#index">Index</a><a href="#token">Token</a><a href="#vault">Vault</a><a href="#source">Source</a><a href="#limits">Limits</a></nav>
+  <article class="prose">
+    <p class="label">Developers</p>
+    <h1>API reference</h1>
+    <p>Read-only JSON over HTTPS. No key, no account. CORS is open for GET requests. All values are read from Robinhood Chain (chain ID 4663) at request time or from the last index refresh.</p>
+    <h2 id="base">Base URL</h2>
+    <pre><code>https://merlon.finance/v1</code></pre>
+    <h2 id="address">GET /v1/address/{address}</h2>
+    <p>Key type, transaction count, whether the public key is exposed, ETH balance, and every tokenized stock the address holds. USD values use Chainlink feeds where one exists for the symbol; other holdings have <code>usd: null</code>.</p>
+    <pre><code>curl -s https://merlon.finance/v1/address/0x…
+
+{
+  "address": "0x…",
+  "kind": "key",            // "key" or "contract"
+  "delegated": false,       // EIP-7702 delegation code present
+  "txCount": 41,
+  "publicKeyExposed": true, // key that has sent at least one transaction
+  "eth": "0.0132",
+  "holdings": [{ "symbol": "TSLA", "amount": "3.5", "usd": 1520.4, "token": "0x…" }],
+  "pricedUsd": 1520.4,
+  "unpricedHoldings": 0,
+  "checkedAt": "2026-12-07T16:00:00.000Z"
+}</code></pre>
+    <h2 id="index">GET /v1/index</h2>
+    <p>The shared beacon (address, implementation, upgrade history, role holders with key type) and a summary row per stock token.</p>
+    <pre><code>curl -s https://merlon.finance/v1/index</code></pre>
+    <p>Each role holder carries a <code>verdict</code>: <code>single-key-exposed</code>, <code>single-key</code>, <code>multisig-1</code>, <code>multisig</code>, <code>timelock</code> or <code>contract</code>.</p>
+    <h2 id="token">GET /v1/index/{symbol}</h2>
+    <p>Full role holders for one token, by symbol or contract address.</p>
+    <pre><code>curl -s https://merlon.finance/v1/index/TSLA</code></pre>
+    <h2 id="vault">GET /v1/vault</h2>
+    <p>The deployed vault factory: chain ID, address, deployment transaction, Sourcify link, signature scheme and audit status.</p>
+    <pre><code>curl -s https://merlon.finance/v1/vault</code></pre>
+    <h2 id="source">Source</h2>
+    <p>Contracts, tests, the worker behind this API and the site are public at <a href="https://github.com/Merlon-Finance/merlon">github.com/Merlon-Finance/merlon</a> (MIT).</p>
+    <h2 id="limits">Limits</h2>
+    <p>Be reasonable: the API reads public RPC endpoints. Errors return HTTP 502 with <code>{"error": "upstream unavailable"}</code>; the API never returns estimated or cached-as-live values in that case.</p>
+  </article>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>

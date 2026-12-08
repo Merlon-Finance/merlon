@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · Merlon</title>
+<meta name="description" content="Concepts behind Merlon: tokenized stocks on Robinhood Chain, public key exposure, the shared upgrade beacon, and the vault lifecycle.">
+<link rel="canonical" href="https://merlon.finance/docs/">
+<meta name="theme-color" content="#E3EFEA">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Docs · Merlon">
+<meta property="og:description" content="Concepts behind Merlon: tokenized stocks on Robinhood Chain, public key exposure, the shared upgrade beacon, and the vault lifecycle.">
+<meta property="og:url" content="https://merlon.finance/docs/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body class="paper">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/" aria-current="page">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/" aria-current="page">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<div class="wrap doc">
+  <nav aria-label="On this page"><a href="#exposure">Public key exposure</a><a href="#tokens">How stock tokens are built</a><a href="#index">Index methodology</a><a href="#vault">Vault lifecycle</a><a href="#glossary">Glossary</a></nav>
+  <article class="prose">
+    <p class="label">Docs</p>
+    <h1>Concepts</h1>
+    <h2 id="exposure">Public key exposure</h2>
+    <p>An Ethereum-style address is the last 20 bytes of the hash of a public key. Until the address sends a transaction, only that hash is public. The first signed transaction lets anyone recover the full public key from the signature.</p>
+    <p>For ECDSA on secp256k1, a sufficiently large quantum computer running Shor's algorithm could derive the private key from a public key. It could not do so from the hash alone. That is why the address check reports whether an address has sent a transaction.</p>
+    <p>No such computer exists today. The same exposure matters now for a simpler reason: it tells you which keys have been used, and how often.</p>
+    <h2 id="tokens">How stock tokens are built</h2>
+    <p>Each tokenized stock on Robinhood Chain is a beacon proxy. The token contract holds balances; its code is read from an implementation address stored in a separate beacon contract. All stock tokens point to the same beacon.</p>
+    <p>Access is managed with role-based permissions. Roles exist on the beacon (including the right to change the implementation) and on each token (for example minting, burning and pausing).</p>
+    <h2 id="index">Index methodology</h2>
+    <ol>
+      <li>Load the token list from Robinhood's public asset registry, keep deployments on chain 4663.</li>
+      <li>Read the beacon address from each token's EIP-1967 beacon slot.</li>
+      <li>Scan every block from 0 for RoleGranted, RoleRevoked, OwnershipTransferred and Upgraded events on the beacon and all tokens.</li>
+      <li>Replay grants and revocations in order, then confirm each remaining holder with a live <code>hasRole</code> call.</li>
+      <li>Classify each holder: no code means a single key (public key exposed if it has sent a transaction); a contract with a Safe threshold and owners is a multisig, with each owner classified the same way; a contract with a minimum delay is a timelock; anything else is an unclassified contract.</li>
+      <li>Repeat for new blocks every 15 minutes.</li>
+    </ol>
+    <p>Role names are recovered by matching role IDs against the hashes of common role names. Unmatched roles are shown by their ID.</p>
+    <h2 id="vault">Vault lifecycle</h2>
+    <p>Deposit, request with the wallet, wait out the time lock, execute. During the lock the second key can cancel the request, or approve it so it executes immediately. See the <a href="/vault/">vault page</a> for parameters.</p>
+    <h2 id="glossary">Glossary</h2>
+    <table><tbody>
+      <tr><td><b>Beacon</b></td><td>A contract that stores the implementation address used by many proxies.</td></tr>
+      <tr><td><b>Single key</b></td><td>An externally owned account: one private key, no contract logic.</td></tr>
+      <tr><td><b>Safe</b></td><td>A multisig contract that needs a threshold of owner signatures.</td></tr>
+      <tr><td><b>Timelock</b></td><td>A contract that delays execution of queued actions.</td></tr>
+      <tr><td><b>WOTS+</b></td><td>Winternitz one-time signature, a hash-based scheme. One key, one signature.</td></tr>
+      <tr><td><b>XMSS</b></td><td>A Merkle tree of one-time keys, so one root covers many signatures (RFC 8391).</td></tr>
+    </tbody></table>
+  </article>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>

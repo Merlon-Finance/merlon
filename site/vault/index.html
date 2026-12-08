@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault · Merlon</title>
+<meta name="description" content="How the Merlon vault works: time-locked withdrawals, a Winternitz second key that can cancel or execute, and a hybrid design.">
+<link rel="canonical" href="https://merlon.finance/vault/">
+<meta name="theme-color" content="#0D2B27">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Vault · Merlon">
+<meta property="og:description" content="How the Merlon vault works: time-locked withdrawals, a Winternitz second key that can cancel or execute, and a hybrid design.">
+<meta property="og:url" content="https://merlon.finance/vault/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/" aria-current="page">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/" aria-current="page">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<section class="hero" style="padding-bottom:48px"><div class="wrap">
+  <div>
+    <p class="label">Vault · Deployed, not audited</p>
+    <h1>Your wallet asks. The clock decides. Your second key can say no.</h1>
+    <p class="lede">The vault contract is live on Robinhood Chain with verified source. Creating a vault from this site, and the app that holds the second key, are still in development.</p>
+    <p class="status"><span class="dot"></span><span>Factory <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">0x370c…6cf6</a> · <a href="https://repo.sourcify.dev/4663/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">Sourcify</a> · <a href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">Blockscout</a> · <a href="https://github.com/Merlon-Finance/merlon">GitHub</a></span></p>
+  </div>
+  <div class="held"><div class="core">
+    <p class="label">Withdrawal queue · example</p>
+    <h3>12,000 TSLA requested to 0x7a1e…c09d</h3>
+    <dl class="kv">
+      <dt>Requested by</dt><dd>Wallet signature</dd>
+      <dt>Executable in</dt><dd>23:41:07</dd>
+      <dt>Second key</dt><dd><span class="tag core">Can cancel</span></dd>
+    </dl>
+    <p class="faint small" style="margin-top:18px">Illustration of the interface. Not live data.</p>
+  </div></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">01 / <b>Lifecycle</b></p><div><h2>One request, one lock, one veto.</h2></div></div>
+  
+<svg class="diagram" viewBox="0 0 1120 300" role="img" aria-labelledby="dg-t dg-d">
+  <title id="dg-t">Vault withdrawal lifecycle</title>
+  <desc id="dg-d">A deposit sits in the vault. A withdrawal request signed by the wallet waits behind a time lock, then executes. During the lock, the second key can cancel it. The second key can also execute instantly.</desc>
+  <g fill="none" stroke="#1F4A43" stroke-width="1">
+    <rect x="1" y="40" width="200" height="88"/>
+    <rect x="300" y="40" width="200" height="88"/>
+    <rect x="600" y="40" width="220" height="88" stroke="#5E847A"/>
+    <rect x="918" y="40" width="200" height="88"/>
+    <rect x="600" y="200" width="220" height="88" stroke="#4FD1A8"/>
+  </g>
+  <g stroke="#5E847A" stroke-width="1">
+    <path d="M201 84H292M286 79l6 5-6 5" fill="none"/>
+    <path d="M500 84H592M586 79l6 5-6 5" fill="none"/>
+    <path d="M820 84H910M904 79l6 5-6 5" fill="none"/>
+    <path d="M710 128V192M705 186l5 6 5-6" fill="none" stroke="#4FD1A8"/>
+  </g>
+  <g font-size="11" fill="#5E847A" letter-spacing="1">
+    <text x="20" y="66">01 · DEPOSIT</text>
+    <text x="319" y="66">02 · REQUEST</text>
+    <text x="619" y="66">03 · TIME LOCK</text>
+    <text x="937" y="66">04 · EXECUTES</text>
+    <text x="619" y="226" fill="#4FD1A8">OR · CANCELLED</text>
+  </g>
+  <g font-size="14" fill="#E3EFEA">
+    <text x="20" y="98">Stock tokens or ETH</text>
+    <text x="20" y="116" fill="#8FB3A9" font-size="12">into your vault</text>
+    <text x="319" y="98">Wallet signature</text>
+    <text x="319" y="116" fill="#8FB3A9" font-size="12">ECDSA, as today</text>
+    <text x="619" y="98">23:59:59 remaining</text>
+    <text x="619" y="116" fill="#8FB3A9" font-size="12">default 24 h, set per vault</text>
+    <text x="937" y="98">Funds leave</text>
+    <text x="937" y="116" fill="#8FB3A9" font-size="12">to the requested address</text>
+    <text x="619" y="258">Second key cancels</text>
+    <text x="619" y="276" fill="#8FB3A9" font-size="12">Winternitz one-time signature</text>
+  </g>
+</svg>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">02 / <b>Design</b></p><div><h2>Parameters.</h2></div></div>
+  <ul class="list">
+    <li><span class="n">01</span><p><strong>Slow path</strong>Your wallet (ECDSA) requests a withdrawal of ETH or any token. It can execute after the vault's time lock: 24 hours by default, between 1 hour and 30 days. After that anyone may trigger it; funds only go to the recipient in the request.</p></li>
+    <li><span class="n">02</span><p><strong>Veto</strong>The second key cancels any pending withdrawal with one signature.</p></li>
+    <li><span class="n">03</span><p><strong>Fast path</strong>The second key approves a withdrawal your wallet already requested, and it executes at once. The signature covers the chain, this vault, the current second key, the request ID, token, recipient and amount.</p></li>
+    <li><span class="n">04</span><p><strong>Key tree</strong>XMSS-SHA2_10_256 (RFC 8391): 1,024 one-time keys under one root. The contract accepts each leaf once, in increasing order, and keeps the last leaf for rotating to a new tree.</p></li>
+    <li><span class="n">05</span><p><strong>Changing keys</strong>The second key alone can propose a new wallet owner; it waits the time lock and your wallet can cancel it. Your wallet alone can propose a new second key; it waits, and the second key can cancel it. Both keys together change either at once.</p></li>
+    <li><span class="n">06</span><p><strong>Verification</strong>The Solidity verifier and our signer were checked in both directions against the official xmss-reference C code. One signature check costs about 600,000 gas.</p></li>
+    <li><span class="n">07</span><p><strong>Second seed</strong>In development: generated in your browser, shown once, never sent anywhere.</p></li>
+    <li><span class="n">08</span><p><strong>Public bounty vault</strong>Planned, not live: a vault holding real ETH under a published wallet key, guarded only by its second key.</p></li>
+  </ul>
+  <p class="muted small" style="margin-top:24px">Threat model and limits on the <a href="/security/">security page</a>.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merlon · Custody for tokenized stocks on Robinhood Chain</title>
+<meta name="description" content="Time-locked custody for tokenized stocks with a hash-signature veto, plus a live index of who controls every stock token on Robinhood Chain.">
+<link rel="canonical" href="https://merlon.finance/">
+<meta name="theme-color" content="#0D2B27">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Merlon · Custody for tokenized stocks on Robinhood Chain">
+<meta property="og:description" content="Time-locked custody for tokenized stocks with a hash-signature veto, plus a live index of who controls every stock token on Robinhood Chain.">
+<meta property="og:url" content="https://merlon.finance/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="label">Robinhood Chain · Custody</p>
+    <h1>A stolen seed should not be enough.</h1>
+    <p class="lede">Merlon is custody for tokenized stocks. Withdrawals wait behind a time lock, and a second, offline key can cancel any withdrawal you did not make.</p>
+    <div class="actions">
+      <a class="btn" href="#check-section">Check an address</a>
+      <a class="btn ghost" href="/vault/">How the vault works</a>
+    </div>
+    <p class="status"><span class="dot"></span><span>Live: the exposure index and address check read Robinhood Chain directly.</span></p>
+    <p class="status" style="margin-top:8px"><span class="dot"></span><span>Deployed: the vault contract, source verified on <a href="https://repo.sourcify.dev/4663/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">Sourcify</a>. Not audited.</span></p>
+    <p class="status" style="margin-top:8px"><span class="dot off"></span><span>In development: creating a vault and the second-key app on this site.</span></p>
+  </div>
+  <div class="held"><div class="core" data-beacon="compact"><p class="skeleton mono small">Reading Robinhood Chain…</p></div></div>
+</div></section>
+
+<section class="section" id="check-section"><div class="wrap">
+  <div class="head"><p class="label">01 / <b>Address check</b></p><div><h2>Is your public key already onchain?</h2><p>Any address that has sent a transaction has published its public key. Paste an address to see that, plus the tokenized stocks it holds. No wallet connection.</p></div></div>
+  <form id="check" class="check" autocomplete="off"><label class="skip" for="addr">Address</label><input id="addr" name="address" placeholder="0x… any Robinhood Chain address" spellcheck="false" inputmode="text"><button class="btn" type="submit">Check</button></form>
+  <div id="check-result" class="result" aria-live="polite"></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">02 / <b>Exposure index</b></p><div><h2>Who can change the stock tokens you hold.</h2><p>Every tokenized stock on Robinhood Chain is a proxy. The index reads which keys hold admin, mint, pause and upgrade roles, and whether each is a single key, a multisig or a timelock.</p></div></div>
+  <div class="cols">
+    <div class="span4"><p class="label">Tokens indexed</p><p style="font:400 56px/1.1 var(--serif);margin-top:10px" data-summary="tokens" class="skeleton">…</p></div>
+    <div class="span4"><p class="label">Role holders on the shared beacon</p><p style="font:400 56px/1.1 var(--serif);margin-top:10px" data-summary="holders" class="skeleton">…</p></div>
+    <div class="span4"><p class="label">Of them, single keys with an exposed public key</p><p style="font:400 56px/1.1 var(--serif);margin-top:10px;color:var(--amber)" data-summary="exposed" class="skeleton">…</p></div>
+  </div>
+  <p class="muted" style="margin-top:28px">Upgrade role on the beacon: <span data-summary="upgrader" class="skeleton">…</span></p>
+  <p style="margin-top:36px"><a class="btn ghost" href="/exposure/">Open the index</a></p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">03 / <b>The vault</b></p><div><h2>Two paths out. Only one is fast.</h2><p>A withdrawal signed by your wallet waits in a queue. A one-time hash-based signature (XMSS, RFC 8391) from a second key, kept offline, can cancel it, or approve it so it executes at once. Hash-based signatures are not broken by Shor's algorithm.</p></div></div>
+  
+<svg class="diagram" viewBox="0 0 1120 300" role="img" aria-labelledby="dg-t dg-d">
+  <title id="dg-t">Vault withdrawal lifecycle</title>
+  <desc id="dg-d">A deposit sits in the vault. A withdrawal request signed by the wallet waits behind a time lock, then executes. During the lock, the second key can cancel it. The second key can also execute instantly.</desc>
+  <g fill="none" stroke="#1F4A43" stroke-width="1">
+    <rect x="1" y="40" width="200" height="88"/>
+    <rect x="300" y="40" width="200" height="88"/>
+    <rect x="600" y="40" width="220" height="88" stroke="#5E847A"/>
+    <rect x="918" y="40" width="200" height="88"/>
+    <rect x="600" y="200" width="220" height="88" stroke="#4FD1A8"/>
+  </g>
+  <g stroke="#5E847A" stroke-width="1">
+    <path d="M201 84H292M286 79l6 5-6 5" fill="none"/>
+    <path d="M500 84H592M586 79l6 5-6 5" fill="none"/>
+    <path d="M820 84H910M904 79l6 5-6 5" fill="none"/>
+    <path d="M710 128V192M705 186l5 6 5-6" fill="none" stroke="#4FD1A8"/>
+  </g>
+  <g font-size="11" fill="#5E847A" letter-spacing="1">
+    <text x="20" y="66">01 · DEPOSIT</text>
+    <text x="319" y="66">02 · REQUEST</text>
+    <text x="619" y="66">03 · TIME LOCK</text>
+    <text x="937" y="66">04 · EXECUTES</text>
+    <text x="619" y="226" fill="#4FD1A8">OR · CANCELLED</text>
+  </g>
+  <g font-size="14" fill="#E3EFEA">
+    <text x="20" y="98">Stock tokens or ETH</text>
+    <text x="20" y="116" fill="#8FB3A9" font-size="12">into your vault</text>
+    <text x="319" y="98">Wallet signature</text>
+    <text x="319" y="116" fill="#8FB3A9" font-size="12">ECDSA, as today</text>
+    <text x="619" y="98">23:59:59 remaining</text>
+    <text x="619" y="116" fill="#8FB3A9" font-size="12">default 24 h, set per vault</text>
+    <text x="937" y="98">Funds leave</text>
+    <text x="937" y="116" fill="#8FB3A9" font-size="12">to the requested address</text>
+    <text x="619" y="258">Second key cancels</text>
+    <text x="619" y="276" fill="#8FB3A9" font-size="12">Winternitz one-time signature</text>
+  </g>
+</svg>
+  <p class="faint small" style="margin-top:20px">Vault factory <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">0x370c…6cf6</a> on Robinhood Chain, <a href="https://repo.sourcify.dev/4663/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">verified source</a>. Not audited.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">04 / <b>Limits</b></p><div><h2>What Merlon does not do.</h2></div></div>
+  <ul class="list">
+    <li><span class="n">01</span><p><strong>It does not make Robinhood Chain quantum-safe.</strong>The chain's sequencer and bridge use ECDSA. Merlon protects the keys that control your vault, not the chain.</p></li>
+    <li><span class="n">02</span><p><strong>It does not protect against the token issuer.</strong>Whoever holds the upgrade or mint roles on a stock token can change it. The index shows who that is; Merlon cannot override it.</p></li>
+    <li><span class="n">03</span><p><strong>It does not recover lost keys.</strong>Lose both the wallet and the second key and the vault is locked for good.</p></li>
+    <li><span class="n">04</span><p><strong>It is not audited yet.</strong>This line changes only when an audit is published.</p></li>
+  </ul>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="head"><p class="label">05 / <b>Developers</b></p><div><h2>The same data, as JSON.</h2><p>Public read-only API on the same origin. No key needed.</p></div></div>
+  <div class="codehead"><span class="label">GET /v1/address/{address}</span><button type="button" data-copy="curl -s https://merlon.finance/v1/address/0x0000000000000000000000000000000000000000">Copy</button></div>
+  <pre><code>curl -s https://merlon.finance/v1/address/0x…
+<span class="c"># { "kind": "key", "txCount": 41, "publicKeyExposed": true, "holdings": [ … ] }</span></code></pre>
+  <p style="margin-top:24px"><a href="/developers/">API reference</a></p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>

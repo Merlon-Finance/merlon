@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security · Merlon</title>
+<meta name="description" content="Merlon threat model: what the vault protects, what it does not, the hybrid design, one-time key reuse, and audit status.">
+<link rel="canonical" href="https://merlon.finance/security/">
+<meta name="theme-color" content="#E3EFEA">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merlon">
+<meta property="og:title" content="Security · Merlon">
+<meta property="og:description" content="Merlon threat model: what the vault protects, what it does not, the hybrid design, one-time key reuse, and audit status.">
+<meta property="og:url" content="https://merlon.finance/security/">
+<meta property="og:image" content="https://merlon.finance/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://merlon.finance/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Newsreader-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body class="paper">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/" aria-current="page">Security</a><a href="/docs/">Docs</a></nav>
+  <span class="ca" data-ca="{CA}" hidden>$MERLON <span id="ca-text">{CA}</span> <button type="button" data-copy="{CA}" aria-label="Copy contract address">Copy</button></span>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/" aria-current="page">Security</a><a href="/docs/">Docs</a></nav></details>
+</div></header>
+<main id="main">
+
+<div class="wrap doc">
+  <nav aria-label="On this page"><a href="#protects">What it protects</a><a href="#not">What it does not</a><a href="#hybrid">Hybrid design</a><a href="#reuse">One-time keys</a><a href="#audit">Audit status</a><a href="#disclosure">Disclosure</a></nav>
+  <article class="prose">
+    <p class="label">Security</p>
+    <h1>Threat model</h1>
+    <p>This page states what Merlon is designed to resist and where it stops. It is updated before the copy elsewhere on the site.</p>
+    <h2 id="protects">1. What it protects</h2>
+    <p>Theft of the wallet key that controls a vault: phishing, a drainer approval, malware that copies a seed, and later, recovery of an exposed ECDSA public key by a quantum computer. In each case the attacker can only queue a withdrawal; the owner cancels it with the second key before the time lock ends.</p>
+    <h2 id="not">2. What it does not protect</h2>
+    <ul>
+      <li>Robinhood Chain itself. Its sequencer, bridge and system contracts use ECDSA.</li>
+      <li>The stock tokens' own admin keys. Anyone holding the upgrade or mint role on a token or on the shared beacon can change that token regardless of where it is held. The <a href="/exposure/">exposure index</a> shows who they are.</li>
+      <li>A compromised browser or device at the moment you create the vault or sign with the second key.</li>
+      <li>Losing both the wallet and the second seed.</li>
+      <li>An owner who does not watch the queue. The time lock only helps if someone acts within it.</li>
+    </ul>
+    <h2 id="hybrid">3. Hybrid design</h2>
+    <p>Either key acting alone has to wait out the time lock, and the other key can stop it. The wallet alone can withdraw or propose a new second key, after the lock. The second key alone can cancel, rotate itself, or propose a new wallet owner, after the lock. Only both keys together act at once.</p>
+    <p>If the hash-signature verifier had a flaw, a forged second-key signature could cancel withdrawals or propose a new owner; that proposal still waits the time lock, and the wallet can cancel it. If your wallet key is copied, use it together with the second key to move ownership to a new wallet in one transaction.</p>
+    <p class="note">Hash-based signatures rely only on the hash function, which Shor's algorithm does not break. This is a property of the second key, not of the chain.</p>
+    <h2 id="reuse">4. One-time key reuse</h2>
+    <p>A Winternitz key is safe for one signature. The contract only accepts a leaf index above every index it has already seen, so no leaf can sign twice. The signer must also never sign two different messages with one leaf, even if only one reaches the chain.</p>
+    <h2 id="audit">5. Audit status</h2>
+    <p><strong>Not audited.</strong> The vault factory is deployed at <a class="mono" href="https://robinhoodchain.blockscout.com/address/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">0x370c0b63beb7e865e24ae506361e844ce81d6cf6</a> with <a href="https://repo.sourcify.dev/4663/0x370c0b63beb7e865e24ae506361e844ce81d6cf6">source verified on Sourcify</a>. The verifier was tested against signatures from the official xmss-reference C code, and our signer against its verifier.</p>
+    <h2 id="disclosure">6. Responsible disclosure</h2>
+    <p>Report vulnerabilities privately through <a href="https://github.com/Merlon-Finance/merlon/security/advisories/new">GitHub private vulnerability reporting</a> on the Merlon repository, not in public issues. Merlon holds no user funds.</p>
+  </article>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
+    <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
+    <p class="faint">© 2026 Merlon</p>
+  </div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="{CA}" hidden>$MERLON {CA}</span></div>
+</div></footer>
+</body>
+</html>
