@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, "..", "site");
 const ORIGIN = "https://merlon.finance";
-const CA = "{CA}";
+const CA = /^0x[0-9a-fA-F]{40}$/.test(process.env.MERLON_CA || "") ? process.env.MERLON_CA : "{CA}";
+const TICKER = "MRLNFI";
 const FACTORY = "0x370c0b63beb7e865e24ae506361e844ce81d6cf6";
 const FACTORY_SHORT = "0x370c…6cf6";
 const SOURCIFY = `https://repo.sourcify.dev/4663/${FACTORY}`;
@@ -57,7 +58,7 @@ const page = ({ path: p, title, description, body, paper = false }) => {
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Merlon home">${MARK}<span>MERLON</span></a>
   <nav class="nav" aria-label="Primary">${nav}</nav>
-  <span class="ca" data-ca="${CA}" hidden>$MERLON <span id="ca-text">${CA}</span> <button type="button" data-copy="${CA}" aria-label="Copy contract address">Copy</button></span>
+  <span class="ca" data-ca="${CA}" hidden>$${TICKER} <span id="ca-text">${CA}</span> <button type="button" data-copy="${CA}" aria-label="Copy contract address">Copy</button></span>
   <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile">${nav}</nav></details>
 </div></header>
 <main id="main">
@@ -69,7 +70,7 @@ ${body}
     <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
     <p class="faint">© 2026 Merlon</p>
   </div>
-  <div class="links">${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join("")}<a href="${GITHUB}">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="${CA}" hidden>$MERLON ${CA}</span></div>
+  <div class="links">${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join("")}<a href="${GITHUB}">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="${CA}" hidden>$${TICKER} ${CA}</span></div>
 </div></footer>
 </body>
 </html>
@@ -422,7 +423,7 @@ body.paper .mnav nav a { color: var(--ink); }
 `;
 mkdirSync(path.join(OUT, "assets"), { recursive: true });
 writeFileSync(path.join(OUT, "assets", "site.css"), fonts + readFileSync(path.join(HERE, "site.css"), "utf8") + mnav);
-copyFileSync(path.join(HERE, "app.js"), path.join(OUT, "assets", "app.js"));
+writeFileSync(path.join(OUT, "assets", "app.js"), readFileSync(path.join(HERE, "app.js"), "utf8").replaceAll("{CA}", CA));
 writeFileSync(
   path.join(OUT, "robots.txt"),
   `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`,

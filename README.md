@@ -8,6 +8,8 @@ Custody for tokenized stocks on Robinhood Chain (chain id 4663).
 
 Site: [merlon.finance](https://merlon.finance) · X: [@merlonfinance](https://x.com/merlonfinance)
 
+Token: `$MRLNFI` on Robinhood Chain, [`0xbeeac5ba7e418868d69f13eeb9fc50874508cd30`](https://robinhoodchain.blockscout.com/token/0xbeeac5ba7e418868d69f13eeb9fc50874508cd30), launched on [Pons](https://ponsfamily.com/launchpad/0xbeeac5ba7e418868d69f13eeb9fc50874508cd30).
+
 ## Status
 
 | Part | State |

@@ -1,5 +1,6 @@
 (() => {
   const EXPLORER = "https://robinhoodchain.blockscout.com";
+  window.MERLON = { ticker: "MRLNFI", ca: "0xbeeac5ba7e418868d69f13eeb9fc50874508cd30", chainId: 4663 };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
