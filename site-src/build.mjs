@@ -20,6 +20,7 @@ const MARK = `<svg viewBox="300 300 400 400" aria-hidden="true"><path fill="curr
 
 const NAV = [
   ["/exposure/", "Index"],
+  ["/changes/", "Changes"],
   ["/vault/", "Vault"],
   ["/developers/", "Developers"],
   ["/security/", "Security"],
@@ -192,6 +193,7 @@ const exposure = page({
   <div class="head"><p class="label">01 / <b>The beacon</b></p><div><h2>Roles on the shared beacon.</h2></div></div>
   <div class="held"><div class="core" data-beacon="compact"><p class="skeleton mono small">Reading Robinhood Chain…</p></div></div>
   <div style="margin-top:32px" data-beacon="table"></div>
+  <p class="muted small" style="margin-top:20px">Every grant, revoke and upgrade, newest first: <a href="/changes/">key changes</a>.</p>
 </div></section>
 <section class="section"><div class="wrap">
   <div class="head"><p class="label">02 / <b>Tokens</b></p><div><h2>Every stock token.</h2><p>Supply, status, and any roles granted on the token contract itself. Mint, burn, pause and upgrade roles for stock tokens are granted on the shared beacon above. Select a token for its detail page.</p></div></div>
@@ -207,6 +209,30 @@ const exposure = page({
     <li><span class="n">04</span><p><strong>Refresh</strong>Every 15 minutes each holder is re-checked live and new blocks are read for role events. Role events are read up to block <span class="mono" data-summary="scanned">…</span>.</p></li>
   </ul>
   <p class="muted small" style="margin-top:24px">Full methodology in the <a href="/docs/#index">docs</a>. Raw data at <a class="mono" href="/v1/index">/v1/index</a>.</p>
+</div></section>`,
+});
+
+const changes = page({
+  path: "/changes/",
+  title: "Key changes · Merlon",
+  description: "Every role grant, role revoke and code upgrade on the shared beacon and the tokenized stocks on Robinhood Chain, newest first.",
+  body: `
+<section class="hero" style="padding-bottom:48px"><div class="wrap" style="display:block">
+  <p class="label">Key changes · <span data-changes-meta class="skeleton">loading</span></p>
+  <h1 style="max-width:15em">Every time a key behind the stock tokens changes.</h1>
+  <p class="lede">Role grants and revokes, ownership transfers and code upgrades on the shared beacon and on each of the 205 stock token contracts, read from Robinhood Chain events. Newest first, with the transaction for each.</p>
+</div></section>
+<section class="section" style="padding-top:48px"><div class="wrap">
+  <div class="chips" role="group" aria-label="Filter changes" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+    <button type="button" class="chip on" data-filter="keys">Key changes</button>
+    <button type="button" class="chip" data-filter="grant">Grants</button>
+    <button type="button" class="chip" data-filter="revoke">Revokes</button>
+    <button type="button" class="chip" data-filter="code">Upgrades and ownership</button>
+    <button type="button" class="chip" data-filter="listing">New stock tokens</button>
+    <button type="button" class="chip" data-filter="all">All</button>
+  </div>
+  <div id="changes-table"><p class="skeleton mono small">Reading role events…</p></div>
+  <p class="muted small" style="margin-top:24px">The key type and "holds now" are checked live on every refresh, every 15 minutes. Raw data at <a class="mono" href="/v1/changes">/v1/changes</a>.</p>
 </div></section>`,
 });
 
@@ -267,7 +293,7 @@ const developers = page({
   paper: true,
   body: `
 <div class="wrap doc">
-  <nav aria-label="On this page"><a href="#base">Base URL</a><a href="#address">Address check</a><a href="#index">Index</a><a href="#token">Token</a><a href="#vault">Vault</a><a href="#source">Source</a><a href="#limits">Limits</a></nav>
+  <nav aria-label="On this page"><a href="#base">Base URL</a><a href="#address">Address check</a><a href="#index">Index</a><a href="#token">Token</a><a href="#changes">Changes</a><a href="#vault">Vault</a><a href="#source">Source</a><a href="#limits">Limits</a></nav>
   <article class="prose">
     <p class="label">Developers</p>
     <h1>API reference</h1>
@@ -297,6 +323,24 @@ const developers = page({
     <h2 id="token">GET /v1/index/{symbol}</h2>
     <p>Full role holders for one token, by symbol or contract address.</p>
     <pre><code>curl -s https://merlon.finance/v1/index/TSLA</code></pre>
+    <h2 id="changes">GET /v1/changes</h2>
+    <p>Role grants and revokes, role admin changes, ownership transfers and code upgrades on the shared beacon and every stock token, newest first. Optional <code>limit</code> (1 to 500, default 50) and <code>target</code> (<code>beacon</code>, a symbol, or a contract address).</p>
+    <pre><code>curl -s "https://merlon.finance/v1/changes?limit=5"
+
+{
+  "changes": [{
+    "type": "RoleGranted",       // RoleRevoked, RoleAdminChanged, OwnershipTransferred, Upgraded, BeaconUpgraded, AdminChanged
+    "target": "beacon",          // "beacon" or a token symbol
+    "roleName": "MINTER_ROLE",
+    "account": "0x…",
+    "sender": "0x…",
+    "holdsNow": true,            // re-checked live with hasRole
+    "holder": { "kind": "key", "txCount": 0, "verdict": "single-key" },
+    "block": 132626140,
+    "time": "2026-12-07T23:14:10.000Z",
+    "tx": "0x…"
+  }]
+}</code></pre>
     <h2 id="vault">GET /v1/vault</h2>
     <p>The deployed vault factory: chain ID, address, deployment transaction, Sourcify link, signature scheme and audit status.</p>
     <pre><code>curl -s https://merlon.finance/v1/vault</code></pre>
@@ -398,6 +442,7 @@ const files = {
   "index.html": home,
   "exposure/index.html": exposure,
   "exposure/token/index.html": token,
+  "changes/index.html": changes,
   "vault/index.html": vault,
   "developers/index.html": developers,
   "security/index.html": security,
@@ -430,6 +475,6 @@ writeFileSync(
 );
 writeFileSync(
   path.join(OUT, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/exposure/", "/vault/", "/developers/", "/security/", "/docs/"].map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/exposure/", "/changes/", "/vault/", "/developers/", "/security/", "/docs/"].map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
 console.log("built", Object.keys(files).length, "pages to", OUT);

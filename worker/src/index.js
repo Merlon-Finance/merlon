@@ -93,11 +93,46 @@ async function refresh(env, { scan = true } = {}) {
     }
   }
   delta ??= await loadDelta(env);
-  const index = await buildIndex(env, SEED, [...SEED.logs, ...delta.logs]);
+  const { changes, ...index } = await buildIndex(env, SEED, [...SEED.logs, ...delta.logs]);
   index.scannedTo = delta.scannedTo;
   index.scanError = scanError;
   await env.KV.put("index", JSON.stringify(index));
+  await env.KV.put("changes", JSON.stringify({ updatedAt: index.updatedAt, block: index.block, scannedTo: index.scannedTo, changes: await withBlockTimes(env, changes) }));
   return index;
+}
+
+// Block timestamps are cached across runs; at most BLOCK_TIMES_PER_RUN new lookups per refresh, the rest fill in later.
+const BLOCK_TIMES_PER_RUN = 80;
+async function withBlockTimes(env, changes) {
+  const prev = JSON.parse((await env.KV.get("changes")) || "{}");
+  const known = new Map((prev.changes || []).filter((c) => c.time).map((c) => [c.block, c.time]));
+  let lookups = 0;
+  for (const c of changes) {
+    if (known.has(c.block)) {
+      c.time = known.get(c.block);
+      continue;
+    }
+    if (lookups >= BLOCK_TIMES_PER_RUN) {
+      c.time = null;
+      continue;
+    }
+    lookups++;
+    try {
+      const b = await rpc(env, "eth_getBlockByNumber", ["0x" + c.block.toString(16), false]);
+      c.time = new Date(parseInt(b.timestamp, 16) * 1000).toISOString();
+      known.set(c.block, c.time);
+    } catch {
+      c.time = null;
+    }
+  }
+  return changes;
+}
+
+async function getChanges(env) {
+  const raw = await env.KV.get("changes");
+  if (raw) return JSON.parse(raw);
+  await refresh(env, { scan: false });
+  return JSON.parse((await env.KV.get("changes")) || '{"changes":[]}');
 }
 
 async function getIndex(env, ctx) {
@@ -143,6 +178,14 @@ async function api(req, env, ctx, url) {
     return json(await checkAddress(env, SEED.tokens, am[1]));
   }
   if (p.startsWith("/v1/address/")) return json({ error: "expected a 0x address with 40 hex characters" }, 400);
+  if (p === "/v1/changes") {
+    const feed = await getChanges(env);
+    const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 50));
+    const target = (url.searchParams.get("target") || "").toLowerCase();
+    let changes = feed.changes;
+    if (target) changes = changes.filter((c) => (c.target || "").toLowerCase() === target || c.contract === target);
+    return json({ ...feed, changes: changes.slice(0, limit) });
+  }
   if (p === "/v1/vault") return json(VAULT);
   if (p === "/v1/bounty") return json({ deployed: false, status: "planned", contract: null });
   return json({ error: "not found" }, 404);

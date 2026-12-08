@@ -84,6 +84,55 @@ export function verdict(c) {
   return "contract";
 }
 
+const EVENT_NAMES = Object.fromEntries(Object.entries(TOPICS).map(([k, v]) => [v, k]));
+const CHANGES_KEPT = 100;
+
+// Newest-first feed of role, ownership and code changes on the beacon and the stock tokens.
+function buildChanges(logs, { beacon, tokens }, liveSet, kinds) {
+  const symbols = new Map(tokens.map((t) => [t.address, t.symbol]));
+  const holder = (a) => (kinds[a] ? { ...kinds[a], verdict: verdict(kinds[a]) } : null);
+  const all = logs
+    .filter((l) => EVENT_NAMES[l.topics[0]])
+    .sort((a, b) => b.blockNumber - a.blockNumber || b.logIndex - a.logIndex)
+    .map((l) => {
+      const type = EVENT_NAMES[l.topics[0]];
+      const base = {
+        type,
+        contract: l.address,
+        target: l.address === beacon ? "beacon" : symbols.get(l.address) || null,
+        block: l.blockNumber,
+        tx: l.tx,
+        logIndex: l.logIndex,
+      };
+      if (type === "RoleGranted" || type === "RoleRevoked") {
+        const account = toAddr(l.topics[2]);
+        return {
+          ...base,
+          role: l.topics[1],
+          roleName: roleName(l.topics[1]),
+          account,
+          sender: toAddr(l.topics[3]),
+          holdsNow: liveSet.has(`${l.address}|${l.topics[1]}|${account}`),
+          holder: holder(account),
+        };
+      }
+      if (type === "RoleAdminChanged") {
+        return { ...base, role: l.topics[1], roleName: roleName(l.topics[1]), previousAdminRole: roleName(l.topics[2]), newAdminRole: roleName(l.topics[3]) };
+      }
+      if (type === "OwnershipTransferred") return { ...base, from: toAddr(l.topics[1]), to: toAddr(l.topics[2]) };
+      if (type === "Upgraded") return { ...base, implementation: toAddr(l.topics[1]) };
+      if (type === "BeaconUpgraded") {
+        const newBeacon = toAddr(l.topics[1]);
+        // A token proxy emits this once at deployment when it is pointed at the shared beacon.
+        return { ...base, newBeacon, linksSharedBeacon: newBeacon === beacon };
+      }
+      return { ...base, from: toAddr(word(l.data, 0)), to: toAddr(word(l.data, 1)) };
+    });
+  // Key and code changes are kept in full; token deployments are capped so they do not push them out.
+  let listings = 0;
+  return all.filter((c) => !c.linksSharedBeacon || listings++ < CHANGES_KEPT);
+}
+
 export async function buildIndex(env, { beacon, tokens }, logs) {
   const head = parseInt(await rpc(env, "eth_blockNumber", []), 16);
   const { roles, grants } = replayRoles(logs);
@@ -150,6 +199,7 @@ export async function buildIndex(env, { beacon, tokens }, logs) {
       roles: beaconRoles,
     },
     tokens: tokenRows,
+    changes: buildChanges(logs, { beacon, tokens }, new Set(live.map((p) => `${p.contract}|${p.role}|${p.acct}`)), kinds),
     summary: {
       tokens: tokenRows.length,
       sharedBeacon: true,

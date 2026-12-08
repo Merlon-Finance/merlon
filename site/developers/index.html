@@ -27,14 +27,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Merlon home"><svg viewBox="300 300 400 400" aria-hidden="true"><path fill="currentColor" d="M455 320H680V630H590V410H455Z"/><path fill="currentColor" d="M545 680H320V370H410V590H545Z"/><rect fill="#4FD1A8" x="455" y="455" width="90" height="90"/></svg><span>MERLON</span></a>
-  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
+  <nav class="nav" aria-label="Primary"><a href="/exposure/">Index</a><a href="/changes/">Changes</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav>
   <span class="ca" data-ca="0xbeeac5ba7e418868d69f13eeb9fc50874508cd30" hidden>$MRLNFI <span id="ca-text">0xbeeac5ba7e418868d69f13eeb9fc50874508cd30</span> <button type="button" data-copy="0xbeeac5ba7e418868d69f13eeb9fc50874508cd30" aria-label="Copy contract address">Copy</button></span>
-  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
+  <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile"><a href="/exposure/">Index</a><a href="/changes/">Changes</a><a href="/vault/">Vault</a><a href="/developers/" aria-current="page">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a></nav></details>
 </div></header>
 <main id="main">
 
 <div class="wrap doc">
-  <nav aria-label="On this page"><a href="#base">Base URL</a><a href="#address">Address check</a><a href="#index">Index</a><a href="#token">Token</a><a href="#vault">Vault</a><a href="#source">Source</a><a href="#limits">Limits</a></nav>
+  <nav aria-label="On this page"><a href="#base">Base URL</a><a href="#address">Address check</a><a href="#index">Index</a><a href="#token">Token</a><a href="#changes">Changes</a><a href="#vault">Vault</a><a href="#source">Source</a><a href="#limits">Limits</a></nav>
   <article class="prose">
     <p class="label">Developers</p>
     <h1>API reference</h1>
@@ -64,6 +64,24 @@
     <h2 id="token">GET /v1/index/{symbol}</h2>
     <p>Full role holders for one token, by symbol or contract address.</p>
     <pre><code>curl -s https://merlon.finance/v1/index/TSLA</code></pre>
+    <h2 id="changes">GET /v1/changes</h2>
+    <p>Role grants and revokes, role admin changes, ownership transfers and code upgrades on the shared beacon and every stock token, newest first. Optional <code>limit</code> (1 to 500, default 50) and <code>target</code> (<code>beacon</code>, a symbol, or a contract address).</p>
+    <pre><code>curl -s "https://merlon.finance/v1/changes?limit=5"
+
+{
+  "changes": [{
+    "type": "RoleGranted",       // RoleRevoked, RoleAdminChanged, OwnershipTransferred, Upgraded, BeaconUpgraded, AdminChanged
+    "target": "beacon",          // "beacon" or a token symbol
+    "roleName": "MINTER_ROLE",
+    "account": "0x…",
+    "sender": "0x…",
+    "holdsNow": true,            // re-checked live with hasRole
+    "holder": { "kind": "key", "txCount": 0, "verdict": "single-key" },
+    "block": 132626140,
+    "time": "2026-12-07T23:14:10.000Z",
+    "tx": "0x…"
+  }]
+}</code></pre>
     <h2 id="vault">GET /v1/vault</h2>
     <p>The deployed vault factory: chain ID, address, deployment transaction, Sourcify link, signature scheme and audit status.</p>
     <pre><code>curl -s https://merlon.finance/v1/vault</code></pre>
@@ -80,7 +98,7 @@
     <p>Independent software. Not affiliated with Robinhood Markets, Inc. Tokenized stocks are issued by third parties; Merlon does not issue, price, or redeem them. Nothing here is investment advice.</p>
     <p class="faint">© 2026 Merlon</p>
   </div>
-  <div class="links"><a href="/exposure/">Index</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="0xbeeac5ba7e418868d69f13eeb9fc50874508cd30" hidden>$MRLNFI 0xbeeac5ba7e418868d69f13eeb9fc50874508cd30</span></div>
+  <div class="links"><a href="/exposure/">Index</a><a href="/changes/">Changes</a><a href="/vault/">Vault</a><a href="/developers/">Developers</a><a href="/security/">Security</a><a href="/docs/">Docs</a><a href="https://github.com/Merlon-Finance/merlon">GitHub</a><a href="https://x.com/merlonfinance">X</a><span class="ca" data-ca="0xbeeac5ba7e418868d69f13eeb9fc50874508cd30" hidden>$MRLNFI 0xbeeac5ba7e418868d69f13eeb9fc50874508cd30</span></div>
 </div></footer>
 </body>
 </html>

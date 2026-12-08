@@ -3,6 +3,7 @@
 Custody for tokenized stocks on Robinhood Chain (chain id 4663).
 
 - **Exposure index:** which keys can mint, pause and upgrade the tokenized stocks on Robinhood Chain, read from the chain. Live at [merlon.finance/exposure](https://merlon.finance/exposure/).
+- **Key changes:** every role grant, revoke and code upgrade on the shared beacon and the stock tokens, newest first, each with its transaction. Live at [merlon.finance/changes](https://merlon.finance/changes/).
 - **Address check:** paste any address and see whether its public key is already onchain, plus the tokenized stocks it holds. No wallet connection.
 - **Vault contract:** a time-locked vault where an offline second key, verified onchain with XMSS (RFC 8391), can cancel a withdrawal before it executes.
 
@@ -15,7 +16,7 @@ Token: `$MRLNFI` on Robinhood Chain, [`0xbeeac5ba7e418868d69f13eeb9fc50874508cd3
 | Part | State |
 | --- | --- |
 | `MerlonVaultFactory` / `MerlonVault` | Deployed on Robinhood Chain, source verified on Sourcify. **Not audited.** |
-| Exposure index and address check | Live at merlon.finance, served by the worker in `worker/` |
+| Exposure index, key changes feed and address check | Live at merlon.finance, served by the worker in `worker/` |
 | Vault creation on the site, second-key signer app | In development |
 
 ## Deployed contract
@@ -56,6 +57,7 @@ contracts/   MerlonVault.sol (XMSS library, vault, factory), build script, tests
   xmss/      JavaScript XMSS signer and verifier used by the tests
   ref/       harness and vectors for cross-checking against the official C reference
 worker/      Cloudflare Worker: /v1 API, scheduled index scans, serves site/
+             local-check.mjs / local-serve.mjs run it in Node with an in-memory KV
 site-src/    site generator (node site-src/build.mjs writes site/)
 site/        the static site as deployed
 indexer/     local backfill and catch-up scripts for the role event history
@@ -89,6 +91,7 @@ cd .. && npm run cross-check
 ```sh
 curl -s https://merlon.finance/v1/index
 curl -s https://merlon.finance/v1/index/TSLA
+curl -s "https://merlon.finance/v1/changes?limit=10&target=beacon"
 curl -s https://merlon.finance/v1/address/0x…
 curl -s https://merlon.finance/v1/vault
 ```

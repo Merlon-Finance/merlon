@@ -111,6 +111,10 @@ p { margin: 0; }
 .tag.rust { color: var(--rust); }
 .tag.core { color: var(--core); }
 .tag.dim { color: var(--text2); }
+.chip { font: 500 12px/1 var(--mono); color: var(--text2); background: transparent; border: 1px solid var(--line); padding: 9px 12px; cursor: pointer; }
+.chip:hover { color: var(--text); border-color: var(--text3); }
+.chip.on { color: var(--core); border-color: var(--core); }
+.chip:focus-visible { outline: 2px solid var(--core); outline-offset: 2px; }
 
 /* tables */
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); }

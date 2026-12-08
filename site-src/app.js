@@ -260,4 +260,66 @@
         })
         .catch((err) => (tokenEl.innerHTML = `<p class="err">${esc(err.message)}. <a href="/exposure/">Back to the index</a>.</p>`));
   }
+
+  // Key changes feed
+  const changesEl = $("#changes-table");
+  if (changesEl) {
+    const EVENT = {
+      RoleGranted: ["Granted", "amber", "grant"],
+      RoleRevoked: ["Revoked", "core", "revoke"],
+      RoleAdminChanged: ["Role admin changed", "amber", "code"],
+      OwnershipTransferred: ["Ownership transferred", "amber", "code"],
+      Upgraded: ["Code upgraded", "rust", "code"],
+      BeaconUpgraded: ["Beacon changed", "rust", "code"],
+      AdminChanged: ["Proxy admin changed", "amber", "code"],
+    };
+    const kindOf = (c) => (c.type === "BeaconUpgraded" && c.linksSharedBeacon ? ["New stock token", "dim", "listing"] : EVENT[c.type] || [c.type, "dim", "code"]);
+    const when = (c) =>
+      c.time
+        ? `<span title="${esc(c.time)}">${esc(new Date(c.time).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }))} UTC</span>`
+        : '<span class="faint">time pending</span>';
+    const where = (c) => (c.target === "beacon" ? "Shared beacon" : c.target ? `<a href="/exposure/token/?s=${encodeURIComponent(c.target)}">${esc(c.target)}</a>` : addrLink(c.contract));
+    const what = (c) => {
+      if (c.type === "RoleGranted" || c.type === "RoleRevoked") {
+        const now = c.type === "RoleGranted" ? (c.holdsNow ? "" : ' <span class="faint small">no longer holds it</span>') : "";
+        const tx = c.holder?.kind === "key" ? ` <span class="faint small">${c.holder.txCount.toLocaleString("en-US")} tx</span>` : "";
+        return `<span class="mono">${esc(c.roleName)}</span> → ${addrLink(c.account)}${tx} ${c.holder && c.holdsNow ? verdictTag(c.holder) : ""}${now}<br><span class="faint small">by ${addrLink(c.sender)}</span>`;
+      }
+      if (c.type === "RoleAdminChanged") return `<span class="mono">${esc(c.roleName)}</span> admin: ${esc(c.previousAdminRole)} → ${esc(c.newAdminRole)}`;
+      if (c.type === "Upgraded") return `New code ${addrLink(c.implementation)}`;
+      if (c.type === "BeaconUpgraded") return c.linksSharedBeacon ? `Proxy deployed, code from the shared beacon ${addrLink(c.newBeacon)}` : `Pointed at a different beacon ${addrLink(c.newBeacon)}`;
+      return `${addrLink(c.from)} → ${addrLink(c.to)}`;
+    };
+    let all = [];
+    let filter = "keys";
+    const draw = () => {
+      const rows = all.filter((c) => filter === "all" || (filter === "keys" ? kindOf(c)[2] !== "listing" : kindOf(c)[2] === filter));
+      changesEl.innerHTML = rows.length
+        ? `<div class="tablewrap"><table><thead><tr><th>Time</th><th>Event</th><th>Contract</th><th>Change</th><th>Tx</th></tr></thead><tbody>${rows
+            .map((c) => {
+              const [label, tone] = kindOf(c);
+              return `<tr><td class="small">${when(c)}<br><span class="faint small mono">block ${Number(c.block).toLocaleString("en-US")}</span></td><td><span class="tag ${tone}">${esc(label)}</span></td><td style="white-space:nowrap">${where(c)}</td><td>${what(c)}</td><td style="white-space:nowrap">${txLink(c.tx)}</td></tr>`;
+            })
+            .join("")}</tbody></table></div>`
+        : '<p class="muted">No changes of this kind in the recent history.</p>';
+    };
+    $$("[data-filter]").forEach((b) =>
+      b.addEventListener("click", () => {
+        filter = b.getAttribute("data-filter");
+        $$("[data-filter]").forEach((x) => x.classList.toggle("on", x === b));
+        draw();
+      }),
+    );
+    api("/v1/changes?limit=500")
+      .then((feed) => {
+        all = feed.changes;
+        const meta = $("[data-changes-meta]");
+        if (meta) {
+          meta.classList.remove("skeleton");
+          meta.textContent = `read up to block ${Number(feed.scannedTo).toLocaleString("en-US")} · updated ${ago(feed.updatedAt)}`;
+        }
+        draw();
+      })
+      .catch((err) => (changesEl.innerHTML = `<p class="err">${esc(err.message)}</p>`));
+  }
 })();
